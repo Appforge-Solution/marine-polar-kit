@@ -1,0 +1,35 @@
+# @appforge-solution/marine-polar-kit
+
+> Zero-runtime-dependency TypeScript ESM library and JSON CLI for sailing polars, VMG, true/apparent wind, tidal set-and-drift and motor-sailing passage planning. Runs on Node 22+, Bun, browsers and Cloudflare Workers. Maintained by [AppForge Solution Kft.](https://appforge.hu).
+
+- [README and examples](https://github.com/Appforge-Solution/marine-polar-kit/blob/main/README.md)
+- [Agent Skill](https://github.com/Appforge-Solution/marine-polar-kit/blob/main/skills/marine-polar-kit/SKILL.md)
+- [Security policy](https://github.com/Appforge-Solution/marine-polar-kit/blob/main/SECURITY.md)
+
+Install with `npm install @appforge-solution/marine-polar-kit`.
+Install the skill with `npx skills add Appforge-Solution/marine-polar-kit`.
+
+## API
+
+- parsePolar(text, { format?: "orc" | "expedition" | "csv", name? }) auto-detects `.pol` matrices (semicolon, tab or whitespace; decimal commas allowed), Expedition `TWS TWA BSP ...` rows and CSV tables. Matrix headers must start with a TWA/TWS label; empty fields, a 0 kt column with positive speeds and non-overlapping adjacent curves are rejected. Input is limited to 1 MB of UTF-8. It throws PolarParseError with a 1-based line. createPolar({ twsKt, twaDeg, speedsKt }) builds a polar from a matrix, and formatPolar(polar, "orc" | "csv") writes one.
+- interpolateBoatSpeed(polar, twsKt, twaDeg, { outOfRange?: "clamp" | "zero", seaStateFactor? }) is bilinear. TWA folds to 0..180, so port negatives and values past 180° are fine. Below the lowest TWS curve, speed scales to 0 at 0 kt.
+- CRUISING_MONOHULL_45 and CRUISING_CATAMARAN_45 are generic synthetic demo polars.
+- solveOptimalVmg(polar, twsKt) returns { upwind, downwind }. Each is { twaDeg, boatSpeedKt, vmgKt } or null, with optima found between table rows.
+- evaluateLegHeading({ polar, courseTrueDeg, twdDeg, twsKt, legDistanceNm?, tackPenaltySec?, maneuverCount? }) returns a zone (beat, reach or run), a recommendation (direct, tack or gybe), the direct option, and the manoeuvre option with two boards (heading, tack, distanceFraction).
+- trueToApparentWind({ twsKt, twaDeg, boatSpeedKt, headingTrueDeg? }) and apparentToTrueWind({ awsKt, awaDeg, boatSpeedKt, headingTrueDeg? }) use signed angles: + is starboard, - is port.
+- solveCurrentTriangle({ courseOverGroundDeg, speedThroughWaterKt, currentSetDeg, currentDriftKt, leewayDeg? }) returns either { achievable: true, courseToSteerDeg, speedOverGroundKt, driftCorrectionAngleDeg, ... } or { achievable: false, reason: "cross-current" | "head-current" }. Set is the direction the current flows towards.
+- computeSogCog({ headingTrueDeg, stwKt, currentSetDeg, currentDriftKt, leewayDeg? }) composes the vectors forward.
+- greatCircleDistanceNm(a, b) and initialBearingDeg(a, b) work on { lat, lon } and handle the antimeridian.
+- planPassage({ waypoints, legs, polar, engine?, departureTime?, tackPenaltySec? }) needs one legs entry per leg, each { twdDeg, twsKt, currentSetDeg?, currentDriftKt?, seaStateFactor? }. engine is { cruiseSpeedKt, fuelBurnLph, motorThresholdBoatSpeedKt?, tankCapacityLiters?, initialFuelLiters?, reserveFraction? = 0.2 }. The result gives each leg's mode (sail, tack, gybe or motor), duration and fuel, plus totals, fuelReserveExceeded, fuelExhausted, ETAs and warnings. Direct headings and tacking/gybing boards are solved with the current so the ground track follows the course; each board has distanceFraction (time share), courseOverGroundDeg, speedOverGroundKt and durationHours. feasible is false when any leg is unachievable or fuel runs out; geometricallyFeasible ignores fuel.
+
+## CLI
+
+```sh
+npx marine-polar-kit vmg --polar boat.pol --tws 14
+npx marine-polar-kit speed --polar builtin:monohull-45 --tws 12 --twa 60
+npx marine-polar-kit wind --tws 14 --twa 45 --bsp 7.2
+npx marine-polar-kit current --cog 090 --stw 6.5 --set 180 --drift 1.8
+npx marine-polar-kit passage --polar builtin:catamaran-45 --plan plan.json
+```
+
+Planning, charter simulation and software analysis only. Never a substitute for certified navigation equipment, official charts or the skipper's judgement.
