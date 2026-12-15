@@ -1,0 +1,19 @@
+{
+  "departureTime": "2026-07-01T06:00:00Z",
+  "tackPenaltySec": 60,
+  "waypoints": [
+    { "lat": 43.50, "lon": 16.40, "name": "Harbour A" },
+    { "lat": 43.30, "lon": 16.45, "name": "Island B" },
+    { "lat": 43.17, "lon": 16.44, "name": "Bay C" }
+  ],
+  "legs": [
+    { "twdDeg": 315, "twsKt": 14 },
+    { "twdDeg": 315, "twsKt": 2.5, "currentSetDeg": 90, "currentDriftKt": 0.5 }
+  ],
+  "engine": {
+    "cruiseSpeedKt": 6.5,
+    "fuelBurnLph": 4.5,
+    "motorThresholdBoatSpeedKt": 4.0,
+    "tankCapacityLiters": 200
+  }
+}
