@@ -1,5 +1,11 @@
 # @appforge-solution/marine-polar-kit
 
+[![CI](https://github.com/Appforge-Solution/marine-polar-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Appforge-Solution/marine-polar-kit/actions/workflows/ci.yml)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)](tsconfig.json)
+[![Node 22+ | Bun | Workers](https://img.shields.io/badge/runtime-Node%2022%2B%20%7C%20Bun%20%7C%20Workers-287a50)](package.json)
+[![Zero runtime dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen)](package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Sailing polar parsing, boat-speed interpolation, VMG optimisation, true/apparent wind, tidal set-and-drift and motor-sailing passage planning in one zero-runtime-dependency TypeScript package with a JSON CLI.
 
 It runs on Node 22+, Bun, browsers and Cloudflare Workers. The library uses no Node APIs; only the CLI reads files.
@@ -161,6 +167,14 @@ npx marine-polar-kit passage --polar builtin:catamaran-45 --plan plan.json
 | TWA / AWA | Signed `(-180, 180]`, positive = starboard, negative = port |
 | Leeway | Positive when the boat slides to starboard of its heading |
 | Speeds, distance | Knots, nautical miles (Earth radius 6371.0088 km) |
+
+## Companion packages
+
+Other open-source maritime and yachting packages from AppForge:
+
+- [yacht-apa-ledger](https://github.com/Appforge-Solution/yacht-apa-ledger): deterministic Advance Provisioning Allowance (APA) accounting and settlement for crewed charters.
+
+Need this built into a production system? See AppForge's [yacht charter management software](https://appforge.hu/en/yacht-charter-management-software/).
 
 ## Development
 
