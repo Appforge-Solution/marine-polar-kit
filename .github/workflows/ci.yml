@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: node dist/cli.js vmg --polar builtin:monohull-45 --tws 14
+      - run: node dist/cli.js current --cog 090 --stw 6.5 --set 180 --drift 1.8
+      - run: node --input-type=module -e 'import { CRUISING_MONOHULL_45, interpolateBoatSpeed } from "@appforge-solution/marine-polar-kit"; if (interpolateBoatSpeed(CRUISING_MONOHULL_45, 12, 60) !== 7.3) process.exit(1)'
+      - run: npm pack --dry-run
